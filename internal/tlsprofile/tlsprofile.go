@@ -29,10 +29,12 @@ package tlsprofile
 
 import (
 	"crypto/tls"
+	"fmt"
 	"strings"
 
 	configv1 "github.com/openshift/api/config/v1"
 	crtls "github.com/openshift/controller-runtime-common/pkg/tls"
+	libgocrypto "github.com/openshift/library-go/pkg/crypto"
 )
 
 // Option returns a tls.Config mutator that enforces the given minimum TLS
@@ -40,6 +42,11 @@ import (
 // it returns (nil, nil, nil) so the caller leaves controller-runtime defaults in
 // place. The second return value lists any entries unsupported by the current Go
 // version (which are ignored).
+//
+// It fails closed: if a minimum version is given that Go does not recognize, or if
+// ciphers/groups are listed but none map to a Go suite/curve, it returns an error
+// rather than letting Go silently fall back to its default suites or groups (which
+// could negotiate settings the profile did not approve).
 //
 // Value formats are the OpenShift TLSSecurityProfile field values (what the OADP
 // operator emits verbatim):
@@ -70,7 +77,29 @@ func Option(minVersion, cipherSuites, groups string) (func(*tls.Config), []strin
 		}
 	}
 
-	return crtls.NewTLSConfigFromProfile(spec)
+	// Validate the minimum version string before building: NewTLSConfigFromProfile
+	// parses it with TLSVersionOrDie, which panics on an unrecognized value.
+	if minVersion != "" {
+		if _, err := libgocrypto.TLSVersion(minVersion); err != nil {
+			return nil, nil, fmt.Errorf("build TLS config from profile: %w", err)
+		}
+	}
+
+	tlsOpt, unsupported := crtls.NewTLSConfigFromProfile(spec)
+
+	// Fail closed: if ciphers/groups were configured but none map to something Go
+	// supports, the built config leaves CipherSuites/CurvePreferences empty and Go
+	// falls back to its defaults. Refuse rather than serve unapproved settings.
+	probe := &tls.Config{}
+	tlsOpt(probe)
+	if probe.MinVersion < tls.VersionTLS13 && len(ciphers) > 0 && len(probe.CipherSuites) == 0 {
+		return nil, unsupported, fmt.Errorf("TLS profile lists ciphers but none are supported by Go; refusing to fall back to default ciphers (unsupported: %v)", unsupported)
+	}
+	if len(groupList) > 0 && len(probe.CurvePreferences) == 0 {
+		return nil, unsupported, fmt.Errorf("TLS profile lists groups but none are supported by Go; refusing to fall back to default groups (unsupported: %v)", unsupported)
+	}
+
+	return tlsOpt, unsupported, nil
 }
 
 // splitList splits a comma-separated flag value, trimming spaces and dropping
