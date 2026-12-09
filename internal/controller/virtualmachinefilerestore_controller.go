@@ -64,6 +64,14 @@ type VirtualMachineFileRestoreReconciler struct {
 
 	// BackupContentsReader for reading backup contents
 	BackupContentsReader velerohelpers.BackupContentsInterface
+
+	// TLS profile settings from the cluster TLSSecurityProfile, supplied by the
+	// managing OADP operator as flags. These are propagated to the FileBrowser
+	// sidecar in the per-restore serving pods so it serves HTTPS with the same TLS
+	// posture. Empty strings leave FileBrowser's defaults in place.
+	TLSMinVersion       string
+	TLSCipherSuites     string
+	TLSCurvePreferences string
 }
 
 // virtualmachinefilerestoreReconcileStepFunction defines the signature for VMFR reconciliation steps
@@ -3148,6 +3156,10 @@ func (r *VirtualMachineFileRestoreReconciler) createFileServerResources(
 		FileBrowserAccess:    fileBrowserConfig,                                 // Configured FileBrowser access (or nil)
 		EnableDualPathAccess: true,                                              // Enable dual-path symlinks
 		UseInternalMounts:    true,                                              // CRITICAL: Enable mount propagation for FUSE mounts from vm-file-server
+		// Propagate the cluster TLS security profile to the FileBrowser sidecar.
+		TLSMinVersion:       r.TLSMinVersion,
+		TLSCipherSuites:     r.TLSCipherSuites,
+		TLSCurvePreferences: r.TLSCurvePreferences,
 	}
 
 	logger.V(0).Info("File server configuration prepared",

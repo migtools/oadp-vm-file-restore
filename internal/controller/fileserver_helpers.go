@@ -146,6 +146,13 @@ type FileServerPodConfig struct {
 
 	// PodAnnotations are additional annotations to add to the pod
 	PodAnnotations map[string]string
+
+	// TLS profile settings from the cluster TLSSecurityProfile (supplied by the
+	// OADP operator), propagated to the FileBrowser sidecar's HTTPS endpoint.
+	// Empty strings leave FileBrowser's defaults in place.
+	TLSMinVersion       string
+	TLSCipherSuites     string
+	TLSCurvePreferences string
 }
 
 // ServiceConfig contains configuration for building a Service
@@ -341,6 +348,9 @@ func buildFileServerPodSpec(config FileServerPodConfig) (*corev1.Pod, error) {
 			config.FileBrowserAccess,
 			config.UseInternalMounts,
 			pvcVolumeMounts,
+			config.TLSMinVersion,
+			config.TLSCipherSuites,
+			config.TLSCurvePreferences,
 		)
 		sidecarContainers = append(sidecarContainers, fileBrowserContainer)
 		allVolumes = append(allVolumes, fileBrowserVolumes...)
@@ -1184,10 +1194,14 @@ func buildSSHSidecar(
 // - Configured with authentication from Secret credentials
 // - Read-only file browser with download capabilities
 // - Custom branding for OADP VM File Restore
+// - Honors the cluster TLS security profile from the operator via FB_TLS_* env vars
 func buildFileBrowserSidecar(
 	config *FileBrowserAccessConfig,
 	useInternalMounts bool,
 	pvcVolumeMounts []corev1.VolumeMount,
+	tlsMinVersion string,
+	tlsCipherSuites string,
+	tlsCurvePreferences string,
 ) (corev1.Container, []corev1.Volume) {
 
 	// FileBrowser always serves from /restores/
@@ -1232,6 +1246,21 @@ func buildFileBrowserSidecar(
 			{
 				Name:  "FB_BRANDING_NAME",
 				Value: "OADP VM File Restore Browser",
+			},
+			// TLS profile settings from the cluster TLSSecurityProfile (passed by
+			// the OADP operator). Empty values leave FileBrowser defaults in place
+			// (backward compatible with images that predate the flags).
+			{
+				Name:  "FB_TLS_MIN_VERSION",
+				Value: tlsMinVersion,
+			},
+			{
+				Name:  "FB_TLS_CIPHER_SUITES",
+				Value: tlsCipherSuites,
+			},
+			{
+				Name:  "FB_TLS_CURVE_PREFERENCES",
+				Value: tlsCurvePreferences,
 			},
 		},
 		// SecurityContext for FileBrowser

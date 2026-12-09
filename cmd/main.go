@@ -307,6 +307,11 @@ func main() {
 		Scheme:               mgr.GetScheme(),
 		OADPNamespace:        oadpNamespace,
 		BackupContentsReader: backupReader,
+		// Propagate the operator-supplied cluster TLS security profile to the
+		// FileBrowser sidecar in restore pods
+		TLSMinVersion:       tlsMinVersion,
+		TLSCipherSuites:     tlsCipherSuites,
+		TLSCurvePreferences: tlsCurvePreferences,
 	}
 
 	if err := vmfrReconciler.SetupWithManager(mgr); err != nil {

@@ -39,6 +39,12 @@ FB_ROOT=${FB_ROOT:-/restores}
 FB_PORT=${FB_PORT:-8080}
 FB_ADDRESS=${FB_ADDRESS:-0.0.0.0}
 
+# TLS profile settings from the cluster TLSSecurityProfile (supplied by the OADP
+# operator). Empty values leave filebrowser's TLS defaults in place.
+FB_TLS_MIN_VERSION=${FB_TLS_MIN_VERSION:-}
+FB_TLS_CIPHER_SUITES=${FB_TLS_CIPHER_SUITES:-}
+FB_TLS_CURVE_PREFERENCES=${FB_TLS_CURVE_PREFERENCES:-}
+
 # Read credentials from secret
 if [ -f /etc/filebrowser-credentials/username ]; then
     FB_USERNAME=$(cat /etc/filebrowser-credentials/username)
@@ -129,17 +135,35 @@ echo ""
 echo "Branding: ${FB_BRANDING_NAME}"
 echo "==================================================================="
 
+# Assemble the optional TLS profile flags supplied by the OADP operator. Only set
+# each flag when its value is non-empty so the HTTP fallback path and older
+# filebrowser images (which predate these flags) are unaffected.
+TLS_PROFILE_FLAGS=""
+if [ -n "${FB_TLS_MIN_VERSION}" ]; then
+  TLS_PROFILE_FLAGS="${TLS_PROFILE_FLAGS} --tls-min-version ${FB_TLS_MIN_VERSION}"
+fi
+if [ -n "${FB_TLS_CIPHER_SUITES}" ]; then
+  TLS_PROFILE_FLAGS="${TLS_PROFILE_FLAGS} --tls-cipher-suites ${FB_TLS_CIPHER_SUITES}"
+fi
+if [ -n "${FB_TLS_CURVE_PREFERENCES}" ]; then
+  TLS_PROFILE_FLAGS="${TLS_PROFILE_FLAGS} --tls-curve-preferences ${FB_TLS_CURVE_PREFERENCES}"
+fi
+
 # Start File Browser with TLS
 echo "Starting File Browser with HTTPS..."
 if [ -f /etc/filebrowser-tls/tls.crt ] && [ -f /etc/filebrowser-tls/tls.key ]; then
   echo "TLS certificates found, starting with HTTPS on port ${FB_PORT}"
+  if [ -n "${TLS_PROFILE_FLAGS}" ]; then
+    echo "Applying cluster TLS security profile:${TLS_PROFILE_FLAGS}"
+  fi
   exec /usr/local/bin/filebrowser \
     --address "${FB_ADDRESS}" \
     --port "${FB_PORT}" \
     --root "${FB_ROOT}" \
     --database "${FB_DATABASE}" \
     --cert /etc/filebrowser-tls/tls.crt \
-    --key /etc/filebrowser-tls/tls.key
+    --key /etc/filebrowser-tls/tls.key \
+    ${TLS_PROFILE_FLAGS}
 else
   echo "WARNING: TLS certificates not found, starting with HTTP"
   exec /usr/local/bin/filebrowser \

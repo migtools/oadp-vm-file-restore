@@ -210,6 +210,58 @@ func TestBuildFileServerPodSpec_FileBrowserSidecar(t *testing.T) {
 		// Note: FileBrowser init containers have been removed in the new architecture
 		// The new implementation uses inline initialization scripts instead
 	})
+
+	t.Run("propagates cluster TLS profile to the FileBrowser sidecar", func(t *testing.T) {
+		fbConfig := &FileBrowserAccessConfig{
+			CredentialsSecretName:      "fb-secret",
+			CredentialsSecretNamespace: "test-ns",
+			Port:                       constant.DefaultFileBrowserPort,
+		}
+
+		config := FileServerPodConfig{
+			PodName:             "test-pod",
+			PodNamespace:        "test-ns",
+			VMFRName:            "test-vmfr",
+			VMFRNamespace:       "vmfr-ns",
+			VMFRUID:             "test-uid",
+			PVCMounts:           pvcMounts,
+			FileBrowserAccess:   fbConfig,
+			TLSMinVersion:       "VersionTLS12",
+			TLSCipherSuites:     "ECDHE-RSA-AES128-GCM-SHA256",
+			TLSCurvePreferences: "X25519MLKEM768,X25519,secp256r1",
+		}
+
+		pod, err := buildFileServerPodSpec(config)
+		if err != nil {
+			t.Fatalf("buildFileServerPodSpec() error = %v", err)
+		}
+
+		var fbContainer *corev1.Container
+		for i := range pod.Spec.Containers {
+			if pod.Spec.Containers[i].Name == "filebrowser" {
+				fbContainer = &pod.Spec.Containers[i]
+				break
+			}
+		}
+		if fbContainer == nil {
+			t.Fatal("FileBrowser container not found")
+		}
+
+		envByName := map[string]string{}
+		for _, e := range fbContainer.Env {
+			envByName[e.Name] = e.Value
+		}
+		want := map[string]string{
+			"FB_TLS_MIN_VERSION":       "VersionTLS12",
+			"FB_TLS_CIPHER_SUITES":     "ECDHE-RSA-AES128-GCM-SHA256",
+			"FB_TLS_CURVE_PREFERENCES": "X25519MLKEM768,X25519,secp256r1",
+		}
+		for name, val := range want {
+			if envByName[name] != val {
+				t.Errorf("env %s = %q, want %q", name, envByName[name], val)
+			}
+		}
+	})
 }
 
 func TestBuildFileServerPodSpec_BothSidecars(t *testing.T) {
