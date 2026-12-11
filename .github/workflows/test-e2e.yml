@@ -54,5 +54,4 @@ jobs:
       - name: Running Test e2e
         run: |
           go mod tidy
-          go mod download
           make test-e2e
