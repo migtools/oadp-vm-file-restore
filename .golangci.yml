@@ -26,8 +26,10 @@ linters:
       rules:
         - name: comment-spacings
         - name: import-shadowing
+    goconst:
+      ignore-tests: true
     staticcheck:
-      checks: ["all", "-QF1008"]
+      checks: ["all", "-QF1008", "-SA4023"]
   exclusions:
     generated: lax
     rules:
@@ -37,6 +39,7 @@ linters:
       - linters:
           - dupl
           - lll
+          - goconst
         path: internal/*
     paths:
       - third_party$

@@ -164,7 +164,7 @@ func (r *VirtualMachineBackupsDiscoveryReconciler) Reconcile(ctx context.Context
 		if err != nil {
 			return ctrl.Result{}, err
 		} else if requeue {
-			return ctrl.Result{Requeue: true}, nil
+			return ctrl.Result{RequeueAfter: time.Second}, nil
 		}
 	}
 
