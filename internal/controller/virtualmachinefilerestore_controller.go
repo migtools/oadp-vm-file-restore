@@ -117,6 +117,20 @@ func (r *VirtualMachineFileRestoreReconciler) Reconcile(ctx context.Context, req
 	logger := log.FromContext(ctx)
 	logger.V(1).Info("VirtualMachineFileRestore Reconcile start")
 
+	// VirtualMachineFileRestores are admin-only and are only trusted in the OADP
+	// namespace. A VMFR can reference Secrets and target namespaces anywhere in
+	// the cluster, and the controller acts on them with its own cluster-wide
+	// permissions. OLMv0 also aggregates this CRD into the built-in admin/edit
+	// roles, so namespace admins can create VMFRs in their own namespaces; those
+	// must never be acted on. The cache, the watch predicates and the map
+	// functions already filter on the namespace; this check keeps Reconcile safe
+	// on its own if any of them change.
+	if !isOADPNamespace(req.Namespace, r.OADPNamespace) {
+		logger.V(1).Info("Ignoring VirtualMachineFileRestore outside the OADP namespace",
+			"namespace", req.Namespace, "oadpNamespace", r.OADPNamespace)
+		return ctrl.Result{}, nil
+	}
+
 	// Get the VirtualMachineFileRestore object
 	vmfr := &oadpv1alpha1.VirtualMachineFileRestore{}
 	err := r.Get(ctx, req.NamespacedName, vmfr)
