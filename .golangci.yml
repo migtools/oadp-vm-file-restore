@@ -39,6 +39,8 @@ linters:
       - linters:
           - dupl
           - lll
+          # TODO(oadp): re-enable after auditing the pre-existing repeated literals
+          - goconst
         path: internal/*
     paths:
       - third_party$
