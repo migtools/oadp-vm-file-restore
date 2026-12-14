@@ -18,7 +18,7 @@ package v1alpha1
 
 import (
 	"github.com/migtools/oadp-vm-file-restore/api/v1alpha1/types"
-	veleroapi "github.com/vmware-tanzu/velero/pkg/apis/velero/v1"
+	veleroapi "github.com/velero-io/velero/pkg/apis/velero/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 )
