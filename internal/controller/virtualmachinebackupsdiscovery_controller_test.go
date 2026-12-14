@@ -76,10 +76,12 @@ var _ = Describe("VirtualMachineBackupsDiscovery Controller Comprehensive Tests"
 
 		// Set up reconciler without backup reader to avoid Velero CRD dependencies
 		// The controller will fail gracefully when trying to list backups (which is expected)
+		// The VMBDs in these tests live in testNamespace, so treat it as the OADP
+		// namespace: the reconciler only acts on VMBDs in the OADP namespace.
 		reconciler = &VirtualMachineBackupsDiscoveryReconciler{
 			Client:        k8sClient,
 			Scheme:        k8sClient.Scheme(),
-			OADPNamespace: "velero",
+			OADPNamespace: testNamespace,
 			// BackupContentsReader is left nil to avoid Velero dependencies
 		}
 	})
