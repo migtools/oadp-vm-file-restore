@@ -27,8 +27,8 @@ import (
 
 	"github.com/go-logr/logr"
 	routev1 "github.com/openshift/api/route/v1"
-	veleroapi "github.com/vmware-tanzu/velero/pkg/apis/velero/v1"
-	veleroapiv2alpha1 "github.com/vmware-tanzu/velero/pkg/apis/velero/v2alpha1"
+	veleroapi "github.com/velero-io/velero/pkg/apis/velero/v1"
+	veleroapiv2alpha1 "github.com/velero-io/velero/pkg/apis/velero/v2alpha1"
 	corev1 "k8s.io/api/core/v1"
 	rbacv1 "k8s.io/api/rbac/v1"
 	"k8s.io/apimachinery/pkg/api/equality"
