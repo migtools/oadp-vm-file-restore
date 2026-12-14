@@ -200,6 +200,7 @@ func (r *VirtualMachineFileRestoreReconciler) Reconcile(ctx context.Context, req
 		if err != nil {
 			return ctrl.Result{}, err
 		} else if requeue {
+			//nolint:staticcheck // SA1019: keep immediate requeue semantics; RequeueAfter would bypass rate limiting
 			return ctrl.Result{Requeue: true}, nil
 		}
 	}
@@ -628,6 +629,7 @@ func (r *VirtualMachineFileRestoreReconciler) validateReferencedDiscovery(
 				vmfr.Spec.BackupsDiscoveryRef, vmfr.Namespace)
 		}
 
+		//nolint:staticcheck // SA4023: failValidation never returns nil; the guard keeps the early-error path explicit
 		if failErr := r.failValidation(ctx, vmfr, reason, msg, logger); failErr != nil {
 			return nil, false, failErr
 		}
