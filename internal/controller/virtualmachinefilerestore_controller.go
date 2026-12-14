@@ -246,7 +246,7 @@ func (r *VirtualMachineFileRestoreReconciler) patchVmfrStatusPhaseConditions(
 }
 
 // failValidation sets a phase + condition for a permanent failure and returns it as an error
-func (r *VirtualMachineFileRestoreReconciler) failValidation(
+func (r *VirtualMachineFileRestoreReconciler) failValidation( //nolint:staticcheck // SA4023: never returns a nil interface by design; nil would short-circuit the permanent-failure path
 	ctx context.Context,
 	vmfr *oadpv1alpha1.VirtualMachineFileRestore,
 	reason, message string,
