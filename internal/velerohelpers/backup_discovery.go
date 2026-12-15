@@ -32,8 +32,8 @@ import (
 	"time"
 
 	"github.com/sirupsen/logrus"
-	veleroapi "github.com/vmware-tanzu/velero/pkg/apis/velero/v1"
-	"github.com/vmware-tanzu/velero/pkg/cmd/util/downloadrequest"
+	veleroapi "github.com/velero-io/velero/pkg/apis/velero/v1"
+	"github.com/velero-io/velero/pkg/cmd/util/downloadrequest"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	kubevirtv1 "kubevirt.io/api/core/v1"
@@ -121,7 +121,7 @@ func (r *VeleroBackupContentsReader) FetchBackupMetadata(ctx context.Context, ba
 
 	// Download backup resource list (contains the actual backed up resources)
 	buf := new(bytes.Buffer)
-	err := downloadrequest.Stream(
+	err := downloadrequest.StreamWithBSLCACert(
 		ctx,
 		r.k8sClient,
 		backup.Namespace,
@@ -131,6 +131,8 @@ func (r *VeleroBackupContentsReader) FetchBackupMetadata(ctx context.Context, ba
 		r.downloadTimeout,
 		r.insecureSkipTLSVerify,
 		r.caCertFile,
+		"",
+		"",
 	)
 
 	if err != nil {
@@ -211,7 +213,7 @@ func (r *VeleroBackupContentsReader) FetchPVCFromBackup(ctx context.Context, bac
 
 	// Download backup contents (the tar.gz file)
 	buf := new(bytes.Buffer)
-	err := downloadrequest.Stream(
+	err := downloadrequest.StreamWithBSLCACert(
 		ctx,
 		r.k8sClient,
 		backup.Namespace,
@@ -221,6 +223,8 @@ func (r *VeleroBackupContentsReader) FetchPVCFromBackup(ctx context.Context, bac
 		r.downloadTimeout,
 		r.insecureSkipTLSVerify,
 		r.caCertFile,
+		"",
+		"",
 	)
 
 	if err != nil {
@@ -302,7 +306,7 @@ func (r *VeleroBackupContentsReader) downloadVMResource(ctx context.Context, bac
 	logger.Debug("Downloading backup tar to extract individual VM resource")
 
 	buf := new(bytes.Buffer)
-	err := downloadrequest.Stream(
+	err := downloadrequest.StreamWithBSLCACert(
 		ctx,
 		r.k8sClient,
 		backup.Namespace,
@@ -312,6 +316,8 @@ func (r *VeleroBackupContentsReader) downloadVMResource(ctx context.Context, bac
 		r.downloadTimeout,
 		r.insecureSkipTLSVerify,
 		r.caCertFile,
+		"",
+		"",
 	)
 
 	if err != nil {

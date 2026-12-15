@@ -20,7 +20,7 @@ import (
 	"testing"
 
 	"github.com/migtools/oadp-vm-file-restore/internal/common/constant"
-	veleroapi "github.com/vmware-tanzu/velero/pkg/apis/velero/v1"
+	veleroapi "github.com/velero-io/velero/pkg/apis/velero/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/event"

@@ -19,7 +19,7 @@ package velerohelpers
 import (
 	"context"
 
-	veleroapi "github.com/vmware-tanzu/velero/pkg/apis/velero/v1"
+	veleroapi "github.com/velero-io/velero/pkg/apis/velero/v1"
 	corev1 "k8s.io/api/core/v1"
 	kubevirtv1 "kubevirt.io/api/core/v1"
 )

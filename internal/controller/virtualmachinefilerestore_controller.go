@@ -27,8 +27,8 @@ import (
 
 	"github.com/go-logr/logr"
 	routev1 "github.com/openshift/api/route/v1"
-	veleroapi "github.com/vmware-tanzu/velero/pkg/apis/velero/v1"
-	veleroapiv2alpha1 "github.com/vmware-tanzu/velero/pkg/apis/velero/v2alpha1"
+	veleroapi "github.com/velero-io/velero/pkg/apis/velero/v1"
+	veleroapiv2alpha1 "github.com/velero-io/velero/pkg/apis/velero/v2alpha1"
 	corev1 "k8s.io/api/core/v1"
 	rbacv1 "k8s.io/api/rbac/v1"
 	"k8s.io/apimachinery/pkg/api/equality"
@@ -200,7 +200,8 @@ func (r *VirtualMachineFileRestoreReconciler) Reconcile(ctx context.Context, req
 		if err != nil {
 			return ctrl.Result{}, err
 		} else if requeue {
-			return ctrl.Result{RequeueAfter: time.Second}, nil
+			//nolint:staticcheck // SA1019: keep immediate requeue semantics; RequeueAfter would bypass rate limiting
+			return ctrl.Result{Requeue: true}, nil
 		}
 	}
 
@@ -245,7 +246,7 @@ func (r *VirtualMachineFileRestoreReconciler) patchVmfrStatusPhaseConditions(
 }
 
 // failValidation sets a phase + condition for a permanent failure and returns it as an error
-func (r *VirtualMachineFileRestoreReconciler) failValidation(
+func (r *VirtualMachineFileRestoreReconciler) failValidation( //nolint:staticcheck // SA4023: never returns a nil interface by design; nil would short-circuit the permanent-failure path
 	ctx context.Context,
 	vmfr *oadpv1alpha1.VirtualMachineFileRestore,
 	reason, message string,
@@ -628,6 +629,7 @@ func (r *VirtualMachineFileRestoreReconciler) validateReferencedDiscovery(
 				vmfr.Spec.BackupsDiscoveryRef, vmfr.Namespace)
 		}
 
+		//nolint:staticcheck // SA4023: failValidation never returns nil; the guard keeps the early-error path explicit
 		if failErr := r.failValidation(ctx, vmfr, reason, msg, logger); failErr != nil {
 			return nil, false, failErr
 		}

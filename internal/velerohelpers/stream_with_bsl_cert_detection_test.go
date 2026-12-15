@@ -8,7 +8,7 @@ import (
 
 func TestStreamWithBSLCACert(t *testing.T) {
 	cfg := &packages.Config{Mode: packages.NeedTypes | packages.NeedImports}
-	pkgs, err := packages.Load(cfg, "github.com/vmware-tanzu/velero/pkg/cmd/util/downloadrequest")
+	pkgs, err := packages.Load(cfg, "github.com/velero-io/velero/pkg/cmd/util/downloadrequest")
 	if err != nil {
 		t.Fatalf("failed to load package: %v", err)
 	}
@@ -24,7 +24,7 @@ func TestStreamWithBSLCACert(t *testing.T) {
 StreamWithBSLCACert is now available in the OADP Velero version !
 Add StreamWithBSLCACert() for proper BSL CA certificate handling.
 
-See: https://github.com/vmware-tanzu/velero/pull/8557 for more details.
+See: https://github.com/velero-io/velero/pull/8557 for more details.
 `)
 	}
 }

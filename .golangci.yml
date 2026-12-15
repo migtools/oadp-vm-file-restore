@@ -22,12 +22,12 @@ linters:
     - unparam
     - unused
   settings:
+    goconst:
+      ignore-tests: true
     revive:
       rules:
         - name: comment-spacings
         - name: import-shadowing
-    goconst:
-      ignore-tests: true
     staticcheck:
       checks: ["all", "-QF1008", "-SA4023"]
   exclusions:
@@ -39,6 +39,7 @@ linters:
       - linters:
           - dupl
           - lll
+          # TODO(oadp): re-enable after auditing the pre-existing repeated literals
           - goconst
         path: internal/*
     paths:

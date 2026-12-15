@@ -22,7 +22,7 @@ import (
 	"time"
 
 	"github.com/go-logr/logr"
-	veleroapi "github.com/vmware-tanzu/velero/pkg/apis/velero/v1"
+	veleroapi "github.com/velero-io/velero/pkg/apis/velero/v1"
 	"golang.org/x/crypto/ssh"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"

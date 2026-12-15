@@ -24,7 +24,7 @@ import (
 	"time"
 
 	"github.com/go-logr/logr"
-	velerov1api "github.com/vmware-tanzu/velero/pkg/apis/velero/v1"
+	velerov1api "github.com/velero-io/velero/pkg/apis/velero/v1"
 	"k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -164,7 +164,8 @@ func (r *VirtualMachineBackupsDiscoveryReconciler) Reconcile(ctx context.Context
 		if err != nil {
 			return ctrl.Result{}, err
 		} else if requeue {
-			return ctrl.Result{RequeueAfter: time.Second}, nil
+			//nolint:staticcheck // SA1019: keep immediate requeue semantics; RequeueAfter would bypass rate limiting
+			return ctrl.Result{Requeue: true}, nil
 		}
 	}
 
