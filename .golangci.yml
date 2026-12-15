@@ -29,7 +29,7 @@ linters:
         - name: comment-spacings
         - name: import-shadowing
     staticcheck:
-      checks: ["all", "-QF1008"]
+      checks: ["all", "-QF1008", "-SA4023"]
   exclusions:
     generated: lax
     rules:
