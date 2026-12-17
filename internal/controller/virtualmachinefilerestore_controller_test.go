@@ -75,7 +75,7 @@ var _ = Describe("VirtualMachineFileRestore Controller", func() {
 
 		typeNamespacedName := types.NamespacedName{
 			Name:      resourceName,
-			Namespace: "default",
+			Namespace: "openshift-adp",
 		}
 
 		It("should handle non-existent resource gracefully", func() {
@@ -110,7 +110,7 @@ var _ = Describe("VirtualMachineFileRestore Controller", func() {
 			vmfr := &oadpv1alpha1.VirtualMachineFileRestore{
 				ObjectMeta: metav1.ObjectMeta{
 					Name:      resourceName,
-					Namespace: "default",
+					Namespace: "openshift-adp",
 				},
 				Spec: oadpv1alpha1.VirtualMachineFileRestoreSpec{
 					BackupsDiscoveryRef: "test-discovery",
@@ -152,7 +152,7 @@ var _ = Describe("VirtualMachineFileRestore Controller", func() {
 			vmfr := &oadpv1alpha1.VirtualMachineFileRestore{
 				ObjectMeta: metav1.ObjectMeta{
 					Name:       resourceName,
-					Namespace:  "default",
+					Namespace:  "openshift-adp",
 					Finalizers: []string{constant.VeleroRestoreCleanupFinalizer, constant.VMFileRestoreFinalizer},
 				},
 				Spec: oadpv1alpha1.VirtualMachineFileRestoreSpec{
