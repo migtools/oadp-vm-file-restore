@@ -70,6 +70,19 @@ func (r *VirtualMachineBackupsDiscoveryReconciler) Reconcile(ctx context.Context
 	logger := log.FromContext(ctx)
 	logger.V(1).Info("VirtualMachineBackupsDiscovery Reconcile start")
 
+	// VirtualMachineBackupsDiscoveries are admin-only and are only trusted in
+	// the OADP namespace. A VMBD can name a VM in any namespace and the
+	// controller reads that VM's backups with its own cluster-wide permissions.
+	// OLMv0 also aggregates this CRD into the built-in admin/edit roles, so
+	// namespace admins can create VMBDs in their own namespaces; those must never
+	// be acted on. The cache and watch predicate already filter on the
+	// namespace; this check keeps Reconcile safe on its own if either changes.
+	if !isOADPNamespace(req.Namespace, r.OADPNamespace) {
+		logger.V(1).Info("Ignoring VirtualMachineBackupsDiscovery outside the OADP namespace",
+			"namespace", req.Namespace, "oadpNamespace", r.OADPNamespace)
+		return ctrl.Result{}, nil
+	}
+
 	// Get the VirtualMachineBackupsDiscovery object
 	vmbd := &oadpv1alpha1.VirtualMachineBackupsDiscovery{}
 	err := r.Get(ctx, req.NamespacedName, vmbd)
